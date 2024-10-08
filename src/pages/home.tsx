@@ -58,7 +58,7 @@ const Home: React.FC<Props> = (props: Props) => {
 
   return (
     <>
-      <TopNavBar is_home user={props.user} title="Service Hour"></TopNavBar>
+      <TopNavBar is_home user={props.user} title="Service Tracker"></TopNavBar>
       <div className="page" id="home">
         <div className="horizontal-wrap panel">
           <div className="profile_info">
