@@ -35,13 +35,13 @@ const TopNavBar: React.FC<Props> = (props: Props) => {
       )}
       <div>{props.title}</div>
       <SignedOut>
-        <SignInButton signUpForceRedirectUrl="/onboard"/>
+        <SignInButton signUpForceRedirectUrl="/volunteer-app/onboard"/>
       </SignedOut>
       <SignedIn>
-        <UserButton afterSignOutUrl="/">
+        <UserButton afterSignOutUrl="/volunteer-app/">
           <UserButton.UserProfileLink
             label="My Profile"
-            url={"/profile/" + props.user?.random_id}
+            url={"/volunteer-app/profile/" + props.user?.random_id}
             labelIcon={"U"}
           ></UserButton.UserProfileLink>
         </UserButton>

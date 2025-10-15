@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
-const URL = "https://ofcyrxnohrpellwpsikd.supabase.co";
-const PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9mY3lyeG5vaHJwZWxsd3BzaWtkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MTk3ODIxNjksImV4cCI6MjAzNTM1ODE2OX0.Tni0wT-tBUbF8JBbL_yChBNVzH-O45SWhaCVo-EEYQY";
+const URL = "https://lzetqbpprfzktkmuvyvh.supabase.co";
+const PUBLISHABLE_KEY = "sb_publishable_UGjGZ9YavOKjzbF0NJf4IQ_t1FDGuTp";
 
 const default_supabase = () => {
   return createClient(URL, PUBLISHABLE_KEY);
@@ -14,10 +14,10 @@ const clerk_supabase = (session: any) => {
       global: {
         fetch: async (url, options = {}) => {
           if(!session) return fetch(url, options);
-          const clerkToken = await session.getToken({
-            template: "supabase",
-          });
-          console.log("new token: ",clerkToken);
+          // Supabase accepts Clerk's normal session token once Clerk is added
+          // under Authentication > Sign In / Providers in the dashboard
+          const clerkToken = await session.getToken();
+          if (!clerkToken) return fetch(url, options);
 
           // Construct fetch headers
           const headers = new Headers(options?.headers);

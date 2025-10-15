@@ -1,7 +1,6 @@
-import React, { useEffect, useLayoutEffect } from "react";
+import React, { useLayoutEffect } from "react";
 import { useParams } from "react-router";
 import "../style/org_page.css";
-import { useSession } from "@clerk/clerk-react";
 import TopNavBar from "../components/top_nav_bar";
 import { Link } from "react-router-dom";
 import { Organization, Role, User } from "../schema";
@@ -16,8 +15,6 @@ interface Props {
 
 const OrgPage: React.FC<Props> = (props: Props) => {
   useLayoutEffect(()=>window.scrollTo(0,0),[]);
-  const clerk_session = useSession().session;
-  console.log(clerk_session);
   const org_id = useParams().org_id;
   const org = props.orgs.filter(org=>org.url_name == org_id)[0] || null;
   return (

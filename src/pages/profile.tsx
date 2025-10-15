@@ -15,6 +15,7 @@ interface Props {
   clerk_session: any;
   orgs: Organization[];
   user: User | null;
+  setMyExperiences: (data: Experience[]) => void;
 }
 
 const Profile: React.FC<Props> = (props: Props) => {
@@ -53,7 +54,7 @@ const Profile: React.FC<Props> = (props: Props) => {
                   }
                 ></img>
                 <div className="org_page_short_desc">
-                  {data.description || "User on {app name}"}
+                  {data.description || "User on Service Tracker"}
                 </div>
               </div>
               {is_me ? (
@@ -73,7 +74,7 @@ const Profile: React.FC<Props> = (props: Props) => {
             {experiences.length != 0 && (
               <VolunteerSummary
                 exps={experiences}
-                award_id={props.user?.award_id}
+                award_id={data.award_id}
               ></VolunteerSummary>
             )}
             <h2>Volunteer History</h2>
@@ -105,6 +106,7 @@ const Profile: React.FC<Props> = (props: Props) => {
                                 let old = exp.count_towards_award;
                                 new_experiences[id].count_towards_award = !old;
                                 setExperiences(new_experiences);
+                                props.setMyExperiences(new_experiences);
                                 props.supabase
                                   .from("experiences")
                                   .update({ count_towards_award: !old })
@@ -125,6 +127,7 @@ const Profile: React.FC<Props> = (props: Props) => {
                                 new_experiences.splice(id, 1);
                                 console.log(new_experiences.length);
                                 setExperiences(new_experiences);
+                                props.setMyExperiences(new_experiences);
                               },
                             ],
                           ]}

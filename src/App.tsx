@@ -2,7 +2,12 @@ import { useEffect, useState } from "react";
 import "./App.css";
 import { useSession } from "@clerk/clerk-react";
 import { clerk_supabase, default_supabase } from "./supabase";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import {
+  BrowserRouter,
+  Navigate,
+  RouteObject,
+  useRoutes,
+} from "react-router-dom";
 import Home from "./pages/home";
 import OrgPage from "./pages/org_page";
 import Profile from "./pages/profile";
@@ -11,6 +16,8 @@ import LogHours from "./pages/log_hours";
 import { Experience, Organization, User } from "./schema";
 import Search from "./pages/search";
 import CongressionalAward from "./pages/congressional_award";
+
+const AppRoutes = (props: { routes: RouteObject[] }) => useRoutes(props.routes);
 
 function App() {
   const [supabase, setSupabase] = useState(() => default_supabase());
@@ -38,7 +45,7 @@ function App() {
     supabase
       .from("organizations")
       .select()
-      .then((orgs) => setOrgs(orgs.data!));
+      .then((orgs) => setOrgs(orgs.data || []));
     if (session)
       supabase
         .from("profiles")
@@ -54,7 +61,7 @@ function App() {
       .then((exps) => {if(exps.data) setMyExperiences(exps.data!)});
   }, [user]);
 
-  const router = createBrowserRouter([
+  const routes: RouteObject[] = [
     {
       path: "/volunteer-app",
       element: (
@@ -99,6 +106,7 @@ function App() {
           user={user}
           orgs={orgs}
           supabase={supabase}
+          setMyExperiences={setMyExperiences}
         ></Profile>
       ),
     },
@@ -139,9 +147,14 @@ function App() {
         ></CongressionalAward>
       ),
     },
-  ]);
+    { path: "*", element: <Navigate to="/volunteer-app" replace></Navigate> },
+  ];
 
-  return <RouterProvider router={router}></RouterProvider>;
+  return (
+    <BrowserRouter>
+      <AppRoutes routes={routes}></AppRoutes>
+    </BrowserRouter>
+  );
 }
 
 export default App;

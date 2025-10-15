@@ -32,7 +32,8 @@ interface User {
     saved: string[]
     pfp?: string
     description?: string
-    award_id?: number
+    // null means opted out
+    award_id?: number | null
 }
 
 interface Experience {
@@ -40,7 +41,8 @@ interface Experience {
     role: string
     random_user_id: number
     org_name: string
-    time: Date
+    // ISO 8601 timestamp, the same format Supabase returns
+    time: string
     count_towards_award: boolean
     contact?: string
 }

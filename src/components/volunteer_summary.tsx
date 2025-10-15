@@ -4,7 +4,7 @@ import AwardProgress from "./award_progress";
 
 interface Props {
   exps: Experience[];
-  award_id?: number;
+  award_id?: number | null;
 }
 const MONTH_NAMES = [
   "Jan",
@@ -25,8 +25,8 @@ const VolunteerSummary: React.FC<Props> = (props: Props) => {
   // Sort experiences by year and month
   let binned: { [id: string]: number[] } = {};
   props.exps.filter(exp=>exp.count_towards_award).forEach((exp) => {
-    const year = (exp.time as any as string).split("-")[0];
-    const month = Number((exp.time as any as string).split("-")[1]) - 1;
+    const year = exp.time.split("-")[0];
+    const month = Number(exp.time.split("-")[1]) - 1;
     if (!binned[year]) binned[year] = new Array(12).fill(0);
     binned[year][month] += exp.duration;
   });
@@ -40,6 +40,7 @@ const VolunteerSummary: React.FC<Props> = (props: Props) => {
   for (let year in binned) {
     years.push(year);
   }
+  if (years.length == 0) years.push(new Date().getFullYear().toString());
   years.sort();
   while (years.length < 4) {
     years.push((Number(years[years.length - 1]) + 1).toString());

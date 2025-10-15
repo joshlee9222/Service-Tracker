@@ -32,6 +32,10 @@ const PRIORITY_MAPPING: [string, number][] = [
   ["keywords", 8],
 ];
 
+// Treat characters like "(" or "+" as plain text inside a RegExp
+const escape_regex = (text: string) =>
+  text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 const Search: React.FC<Props> = (props: Props) => {
   const toggle_save = (name: string) => {
     if (!props.user) return;
@@ -48,7 +52,7 @@ const Search: React.FC<Props> = (props: Props) => {
   const query = searchParams.get("query") || "";
   const query_words = query
     .split(" ")
-    .filter((word) => !IGNORED_WORDS.includes(word));
+    .filter((word) => word != "" && !IGNORED_WORDS.includes(word));
   const results = props.orgs
     .map((org) => {
       let priority = 0;
@@ -56,13 +60,14 @@ const Search: React.FC<Props> = (props: Props) => {
         if (!(org as any)[name]) return;
         const member: string = JSON.stringify((org as any)[name]).toLowerCase();
         query_words.forEach((word) => {
+          const pattern = escape_regex(word.toLowerCase());
           // Match word fragments
-          for (let _ in member.match(RegExp(word.toLowerCase(), "g"))) {
+          for (let _ in member.match(RegExp(pattern, "g"))) {
             priority += pri;
           }
           // Match whole words
           for (let _ in member.match(
-            RegExp("[^a-zA-Z\\d]" + word.toLowerCase() + "[^a-zA-Z\\d]", "g")
+            RegExp("[^a-zA-Z\\d]" + pattern + "[^a-zA-Z\\d]", "g")
           )) {
             priority += pri;
           }
@@ -71,7 +76,7 @@ const Search: React.FC<Props> = (props: Props) => {
       return { org, priority };
     })
     .filter((entry) => entry.priority > 0)
-    .sort((entry) => entry.priority);
+    .sort((a, b) => b.priority - a.priority);
   return (
     <>
       <TopNavBar title="Search" user={props.user}></TopNavBar>
@@ -87,10 +92,11 @@ const Search: React.FC<Props> = (props: Props) => {
           ></input>
         </div>
         <div className="orgs_list">
-          {results.length == 0 && <strong>No results found.</strong>}
-          {results.length != 0 && query.length < 3 && <strong>Query too short.</strong>}
-          {results.length != 0 &&
-            query.length >= 3 &&
+          {query.trim().length < 3 && <strong>Query too short.</strong>}
+          {query.trim().length >= 3 && results.length == 0 && (
+            <strong>No results found.</strong>
+          )}
+          {query.trim().length >= 3 &&
             results.map(({ org }) => {
               return (
                 <OrgListing

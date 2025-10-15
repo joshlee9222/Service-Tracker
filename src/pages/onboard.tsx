@@ -22,11 +22,14 @@ const Onboard: React.FC<Props> = (props: Props) => {
   const [my_skills, setMySkills] = useState([] as string[]);
   const [my_name, setMyName] = useState("");
   const [my_bio, setMyBio] = useState("");
-  const [my_award_id, setMyAwardId] = useState(undefined as number | undefined);
+  const [my_award_id, setMyAwardId] = useState(
+    null as number | null | undefined
+  );
+  const [new_random_id] = useState(() => Math.floor(Math.random() * 100000000));
   const [is_update, setIsUpdate] = useState(false);
   let profile: User = {
     name: my_name,
-    random_id: props.user?.random_id || Math.floor(Math.random() * 100000000),
+    random_id: props.user?.random_id || new_random_id,
     saved: props.user?.saved || [],
     interests: my_interests,
     pfp: props.clerk_session?.user.hasImage
@@ -35,7 +38,8 @@ const Onboard: React.FC<Props> = (props: Props) => {
     skills: my_skills,
     user_id: props.clerk_session?.user.id || "",
     description: my_bio,
-    award_id: my_award_id,
+    // undefined would be left out of the update, so opting out needs null
+    award_id: my_award_id ?? null,
   };
   useEffect(() => {
     if (props.clerk_session) {
@@ -45,15 +49,15 @@ const Onboard: React.FC<Props> = (props: Props) => {
         .eq("user_id", props.clerk_session.user.id)
         .then((data: { data: User[] | null }) => {
           if (!data.data || data.data.length == 0) {
-            if (props.clerk_session.user.fullName) {
-              setMyName(props.clerk_session.user.fullName);
-            }
+            const full_name = props.clerk_session.user.fullName || "";
+            if (full_name) setMyName(full_name);
             props.supabase
               .from("profiles")
-              .insert(profile)
+              .insert({ ...profile, name: full_name })
               .then((val) => {
-                console.log(val);
-                console.log("Inserted new user");
+                if (val.error) return console.error(val.error);
+                // Hand the new profile to the rest of the app
+                setIsUpdate(true);
               });
           } else if (data.data) {
             setMyInterests(data.data[0].interests);
@@ -183,7 +187,7 @@ const Onboard: React.FC<Props> = (props: Props) => {
                   id={"no_award"}
                   checked={profile.award_id == null}
                   onChange={() => {
-                    setMyAwardId(undefined);
+                    setMyAwardId(null);
                     setIsUpdate(true);
                   }}
                 ></input>

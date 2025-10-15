@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import "../style/log_hours.css";
 import { Experience, Organization, User } from "../schema";
+import { parse_date } from "../helpers";
 import { SupabaseClient } from "@supabase/supabase-js";
 
 interface Props {
@@ -32,44 +33,37 @@ const LogHours: React.FC<Props> = (props: Props) => {
   const [custom_org_name, setCustomOrgName] = useState("");
   const [duration, setDuration] = useState("");
   const [count_towards_award, setCountTowardsAward] = useState(true);
-  const validDate =
-    date.match(
-      /^([01]{0,1})([0123456789]{1})\/([0123]{0,1})([0123456789]{1})(\/[0123456789]{2,4}){0,1}$/
-    ) != null;
-  const validDuration = !isNaN(Number(duration));
+  const parsed_date = parse_date(date);
+  const validDate = parsed_date != null;
+  // A blank duration means the 60 minutes shown as the placeholder
+  const minutes = duration.trim() == "" ? 60 : Number(duration);
+  const validDuration = Number.isFinite(minutes) && minutes > 0;
   const submit = () => {
-    if (!validDate) return;
+    if (!parsed_date) return;
     if (!validDuration) return;
     if (!props.user) return alert("User is not signed in");
-    const timestamp = new Date();
-    const date_nums = date.split("/").map((num) => Number(num));
-    timestamp.setMonth(date_nums[0] - 1, date_nums[1]);
-    // Assume middle of the day so no funky timezone stuff happens
-    timestamp.setHours(12);
-    if (date.split("/")[2]) {
-      if (date.split("/")[2].length == 2)
-        timestamp.setFullYear(2000 + date_nums[2]);
-      else timestamp.setFullYear(date_nums[2]);
-    }
     const object = {
-      duration: Number(duration) || 60,
+      duration: minutes,
       role:
         selected_role == "Other" || organization_name == "custom"
           ? other_role
           : selected_role,
       random_user_id: props.user!.random_id,
       org_name: organization_name == "custom" ? custom_org_name : org?.name,
-      time: timestamp,
+      time: parsed_date.toISOString(),
       count_towards_award,
     };
     props.supabase
       .from("experiences")
       .insert(object)
-      .then((val) => {
-        if (val.status != 201) return alert("Database could not be updated");
-        else navigate(-1);
+      // Return the saved row so the local copy has its database id
+      .select()
+      .single()
+      .then(({ data, error }) => {
+        if (error) return alert("Database could not be updated");
+        props.setMyExperiences(props.myExperiences.concat(data));
+        navigate(-1);
       });
-    props.setMyExperiences(props.myExperiences.concat(object));
   };
   return (
     <>
@@ -162,12 +156,12 @@ const LogHours: React.FC<Props> = (props: Props) => {
         </button>
         {(!validDate && (
           <div className="error_message">
-            Error: date must be in format "mm/dd/yy"
+            Error: date must be a real date in format "mm/dd/yy"
           </div>
         )) ||
           (!validDuration && (
             <div className="error_message">
-              Error: duration must be a number
+              Error: duration must be a number above 0
             </div>
           ))}
       </div>
